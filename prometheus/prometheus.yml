@@ -1,0 +1,122 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 15s
+
+  # Node Exporter - 系统指标监控
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+
+  # cAdvisor - 容器指标监控
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+
+  # 自定义进程监控 (如果需要监控特定进程)
+  - job_name: 'custom-processes'
+    static_configs:
+      - targets: ['localhost:9090']  # 这里可以添加自定义的进程监控端点
+    scrape_interval: 30s
+
+  # 添加更多系统监控指标
+  - job_name: 'system-metrics'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 15s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    honor_labels: true
+
+  # 如果需要监控特定端口或服务
+  - job_name: 'web-services'
+    static_configs:
+      - targets: ['localhost:80', 'localhost:443', 'localhost:8080']
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    # 如果服务没有metrics端点，可以注释掉
+    # honor_labels: true
+
+  # 监控Docker守护进程
+  - job_name: 'docker-daemon'
+    static_configs:
+      - targets: ['localhost:9323']  # Docker metrics端口
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    # 需要启用Docker metrics: --metrics-addr 0.0.0.0:9323
+
+  # 监控Nginx (如果有的话)
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['localhost:9113']  # Nginx Exporter端口
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+
+  # 监控Redis (如果有的话)
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['localhost:9121']  # Redis Exporter端口
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+
+  # 监控MySQL (如果有的话)
+  - job_name: 'mysql'
+    static_configs:
+      - targets: ['localhost:9104']  # MySQL Exporter端口
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+
+  ## Blackbox Exporter - 外部监控
+  #- job_name: 'blackbox-http'
+  #  metrics_path: /probe
+  #  params:
+  #    module: [http_2xx]
+  #  static_configs:
+  #    - targets:
+  #      - http://localhost:3000  # Grafana
+  #      - http://localhost:9090  # Prometheus
+  #  relabel_configs:
+  #    - source_labels: [__address__]
+  #      target_label: __param_target
+  #    - source_labels: [__param_target]
+  #      target_label: instance
+  #    - target_label: __address__
+  #      replacement: blackbox-exporter:9115
+
+  #- job_name: 'blackbox-tcp'
+  #  metrics_path: /probe
+  #  params:
+  #    module: [tcp_connect]
+  #  static_configs:
+  #    - targets:
+  #      - localhost:22    # SSH
+  #      - localhost:80    # HTTP
+  #      - localhost:443   # HTTPS
+  #  relabel_configs:
+  #    - source_labels: [__address__]
+  #      target_label: __param_target
+  #    - source_labels: [__param_target]
+  #      target_label: instance
+  #    - target_label: __address__
+  #      replacement: blackbox-exporter:9115
